@@ -1,5 +1,7 @@
 import 'dart:async' show Completer;
 
+// TODO(noahweasley): Migrate to package:material_ui/material_ui.dart when the minimum Flutter version supports it.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -142,6 +142,9 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
   /// Focus node used to listen for keyboard activity.
   final FocusNode _focusNode = FocusNode();
 
+  // Debounce timer to prevent rapid successive calls to the idle handler.
+  Timer? _debounce;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -246,6 +249,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
         child: widget.child,
       ),
     );
@@ -304,6 +308,8 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
       case IdleLogoutCommand.reset:
         _resetTimer();
     }
+
+    widget.params.onActivity?.call(command);
   }
 
   /// Handles pointer interaction by resetting the idle timer.
@@ -311,14 +317,25 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     if (isPaused || isStopped) return;
 
     _log('User interacted; resetting idle timer');
-    _resetTimer();
+    controller.reset();
+  }
+
+  /// Handles pointer movement by resetting the idle timer.
+  void _onPointerMove(PointerMoveEvent _) {
+    if (isPaused || isStopped) return;
+
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      _log('User moved pointer; resetting idle timer');
+      controller.reset();
+    });
   }
 
   /// Handles keyboard interaction by resetting the idle timer.
   KeyEventResult _onKeyEvent(FocusNode _, KeyEvent event) {
     if (event is KeyDownEvent && !isPaused && !isStopped) {
       _log('Keyboard interaction; resetting idle timer');
-      _resetTimer();
+      controller.reset();
     }
 
     return KeyEventResult.ignored;
@@ -494,7 +511,6 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     }
 
     _log('Either no user logged in or already locked; no action');
-    _stopTimer();
   }
 
   /// Logs diagnostic information when debugging is enabled.

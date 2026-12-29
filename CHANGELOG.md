@@ -1,3 +1,9 @@
+## 2.5.0
+
+- Add `onActivity` callback and expose `IdleLogoutCommand` to observe controller commands
+- Reset the idle timer when the pointer moves
+- Keep idle monitoring available after a timeout finds the user logged out or already locked
+
 ## 2.4.0
 
 - Add `enabled` parameter to enable or disable idle monitoring

@@ -142,6 +142,9 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
   /// Focus node used to listen for keyboard activity.
   final FocusNode _focusNode = FocusNode();
 
+  // Debounce timer to prevent rapid successive calls to the idle handler.
+  Timer? _debounce;
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
@@ -246,6 +249,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
       child: Listener(
         behavior: HitTestBehavior.translucent,
         onPointerDown: _onPointerDown,
+        onPointerMove: _onPointerMove,
         child: widget.child,
       ),
     );
@@ -287,6 +291,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
   /// Handles commands received from the [IdleLogoutController].
   void _handleControllerCommand(IdleLogoutCommand command) {
     if (!widget.params.enabled && command != IdleLogoutCommand.stop) return;
+    widget.params.onActivity?.call(command);
 
     switch (command) {
       case IdleLogoutCommand.pause:
@@ -312,6 +317,17 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
 
     _log('User interacted; resetting idle timer');
     _resetTimer();
+  }
+
+  /// Handles pointer movement by resetting the idle timer.
+  void _onPointerMove(PointerMoveEvent _) {
+    if (isPaused || isStopped) return;
+
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 300), () {
+      _log('User moved pointer; resetting idle timer');
+      _resetTimer();
+    });
   }
 
   /// Handles keyboard interaction by resetting the idle timer.

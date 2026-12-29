@@ -44,6 +44,33 @@ void main() {
       expect(called, isFalse);
     });
 
+    testWidgets('onActivity reports controller commands', (tester) async {
+      final commands = <IdleLogoutCommand>[];
+      final controller = IdleLogoutController();
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: IdleLogout(
+            controller: controller,
+            params: Params(
+              timeout: const Duration(seconds: 2),
+              isLoggedIn: () async => true,
+              isLockedOut: () async => false,
+              onLockedOut: () async {},
+              onActivity: commands.add,
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      );
+
+      commands.clear();
+      controller.pause();
+      await tester.pump();
+
+      expect(commands, [IdleLogoutCommand.pause]);
+    });
+
     testWidgets('controller resume restarts timer after pause', (tester) async {
       var called = false;
       final controller = IdleLogoutController();

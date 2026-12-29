@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueChanged;
 import 'package:idle_logout/idle_logout.dart';
 
 /// Configuration parameters for [IdleLogout].
@@ -11,11 +12,15 @@ class Params {
     required this.onLockedOut,
     required this.timeout,
     this.isLockedOut = _defaultIsLockedOut,
+    this.onActivity,
     this.enabled = true,
     this.debug = false,
     this.ignorePointer = false,
     this.backgroundTimeout,
   });
+
+  /// callback to notify of user activity
+  final ValueChanged<IdleLogoutCommand>? onActivity;
 
   /// callback to check if we are locked out
   final AsyncOrBoolGetter isLockedOut;

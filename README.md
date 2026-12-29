@@ -21,12 +21,14 @@
 
 ## Features
 
-- Tracks inactivity from pointer, touch, mouse, and keyboard interactions.
+- Tracks inactivity from pointer, touch, mouse, and keyboard interactions,
+  including pointer movement.
 - Triggers a callback after a configurable inactivity timeout.
 - Resets the idle timer whenever user activity is detected.
 - Handles app lifecycle transitions.
 - Supports configurable background timeout handling.
 - Allows programmatic control through `IdleLogoutController`.
+- Reports activity through the optional `onActivity` callback.
 - Works with lock screens, logout flows, or any custom session action.
 - Does not perform navigation, authentication, logout, or storage operations internally.
 - Supports synchronous and asynchronous callbacks.
@@ -46,7 +48,7 @@ Or add it manually to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  idle_logout: ^2.4.0
+  idle_logout: ^2.5.0
 ```
 
 ---
@@ -157,6 +159,18 @@ controller.reset();
 | `stop()`   | Stops monitoring and cancels the active idle timer.                        |
 | `reset()`  | Cancels the current timer and starts a new idle timeout.                   |
 
+Use `Params.onActivity` to observe commands handled by `IdleLogout`, including
+the initial `start` command and commands sent through the controller:
+
+```dart
+params: Params(
+  timeout: const Duration(minutes: 5),
+  isLoggedIn: isLoggedIn,
+  onLockedOut: onLockedOut,
+  onActivity: (command) => debugPrint('IdleLogout command: $command'),
+),
+```
+
 ---
 
 ## How It Works
@@ -166,8 +180,11 @@ controller.reset();
 The idle timer is reset when the package detects:
 
 - Touch input
-- Pointer and mouse interactions
+- Pointer and mouse interactions, including pointer movement
 - Keyboard key presses
+
+Pointer movement is debounced to avoid resetting the timer for every movement
+event.
 
 When no activity occurs for the configured `timeout`, the package checks whether the user should be locked out.
 
@@ -249,6 +266,7 @@ Params({
   required FutureOr<void> Function() onLockedOut,
   required Duration timeout,
   FutureOr<bool> Function()? isLockedOut,
+  void Function(IdleLogoutCommand)? onActivity,
   Duration? backgroundTimeout,
   bool enabled = true,
   bool ignorePointer = false,
@@ -292,6 +310,27 @@ IdleLogoutController? controller
 An optional controller that allows idle monitoring to be controlled programmatically.
 
 If no controller is provided, `IdleLogout` creates and manages its own controller.
+
+---
+
+### `onActivity`
+
+```dart
+void Function(IdleLogoutCommand)? onActivity
+```
+
+An optional callback invoked when `IdleLogout` handles a controller command.
+It receives the command (`start`, `pause`, `resume`, `stop`, or `reset`),
+including the initial `start` command. This reports timer-control commands;
+it is not called for individual pointer or keyboard events.
+
+Example:
+
+```dart
+onActivity: (command) {
+  debugPrint('IdleLogout command: $command');
+},
+```
 
 ---
 

@@ -456,6 +456,42 @@ void main() {
       expect(called, isTrue);
     });
 
+    testWidgets('pointer movement resets timer', (tester) async {
+      var called = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: IdleLogout(
+            params: Params(
+              timeout: const Duration(seconds: 2),
+              isLoggedIn: () async => true,
+              isLockedOut: () async => false,
+              onLockedOut: () async => called = true,
+            ),
+            child: const Scaffold(
+              body: SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+
+      final gesture = await tester.startGesture(const Offset(100, 100));
+      await tester.pump(const Duration(seconds: 1));
+      await gesture.moveTo(const Offset(150, 150));
+
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
+
+      expect(called, isFalse);
+
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 1300));
+      await tester.pump();
+
+      expect(called, isTrue);
+    });
+
     testWidgets('pointer interaction is ignored while paused', (tester) async {
       var called = false;
 

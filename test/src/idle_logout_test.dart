@@ -349,75 +349,68 @@ void main() {
       expect(called, isFalse);
     });
 
-    testWidgets(
-      'stops monitoring after user is found logged out',
-      (tester) async {
-        var checks = 0;
+    testWidgets('can resume monitoring after user logs in', (tester) async {
+      var loggedIn = false;
+      var called = false;
 
-        await tester.pumpWidget(
-          MaterialApp(
-            home: IdleLogout(
-              params: Params(
-                timeout: const Duration(seconds: 1),
-                isLoggedIn: () async {
-                  checks++;
-                  return false;
-                },
-                isLockedOut: () async => false,
-                onLockedOut: () async {},
-              ),
-              child: const SizedBox.expand(),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: IdleLogout(
+            params: Params(
+              timeout: const Duration(seconds: 1),
+              isLoggedIn: () async => loggedIn,
+              isLockedOut: () async => false,
+              onLockedOut: () async => called = true,
             ),
+            child: const SizedBox.expand(),
           ),
-        );
+        ),
+      );
 
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
 
-        expect(checks, 1);
+      loggedIn = true;
+      await tester.tapAt(const Offset(100, 100));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
 
-        await tester.tapAt(const Offset(100, 100));
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump();
+      expect(called, isTrue);
+    });
 
-        expect(checks, 1);
-      },
-    );
+    testWidgets('can resume monitoring after user is unlocked', (tester) async {
+      var lockedOut = true;
+      var called = false;
 
-    testWidgets(
-      'stops monitoring after user is found already locked',
-      (tester) async {
-        var checks = 0;
-
-        await tester.pumpWidget(
-          MaterialApp(
-            home: IdleLogout(
-              params: Params(
-                timeout: const Duration(seconds: 1),
-                isLoggedIn: () async => true,
-                isLockedOut: () async {
-                  checks++;
-                  return true;
-                },
-                onLockedOut: () async {},
-              ),
-              child: const SizedBox.expand(),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: IdleLogout(
+            params: Params(
+              timeout: const Duration(seconds: 1),
+              isLoggedIn: () async => true,
+              isLockedOut: () async => lockedOut,
+              onLockedOut: () async {
+                called = true;
+                lockedOut = true;
+              },
             ),
+            child: const SizedBox.expand(),
           ),
-        );
+        ),
+      );
 
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
 
-        expect(checks, 1);
+      lockedOut = false;
+      await tester.tapAt(const Offset(100, 100));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
 
-        await tester.tapAt(const Offset(100, 100));
-        await tester.pump(const Duration(seconds: 2));
-        await tester.pump();
-
-        expect(checks, 1);
-      },
-    );
+      expect(called, isTrue);
+    });
 
     testWidgets('pointer interaction resets timer', (tester) async {
       var called = false;

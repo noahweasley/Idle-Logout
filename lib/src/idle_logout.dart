@@ -511,7 +511,6 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     }
 
     _log('Either no user logged in or already locked; no action');
-    controller.stop();
   }
 
   /// Logs diagnostic information when debugging is enabled.

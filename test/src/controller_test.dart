@@ -68,7 +68,10 @@ void main() {
       controller.pause();
       await tester.pump();
 
-      expect(commands, [IdleLogoutCommand.pause]);
+      controller.stop();
+      await tester.pump();
+
+      expect(commands, [IdleLogoutCommand.pause, IdleLogoutCommand.stop]);
     });
 
     testWidgets('controller resume restarts timer after pause', (tester) async {

@@ -421,6 +421,7 @@ void main() {
 
     testWidgets('pointer interaction resets timer', (tester) async {
       var called = false;
+      final commands = <IdleLogoutCommand>[];
 
       await tester.pumpWidget(
         MaterialApp(
@@ -430,6 +431,7 @@ void main() {
               isLoggedIn: () async => true,
               isLockedOut: () async => false,
               onLockedOut: () async => called = true,
+              onActivity: commands.add,
             ),
             child: const Scaffold(
               body: SizedBox.expand(),
@@ -438,12 +440,15 @@ void main() {
         ),
       );
 
+      commands.clear();
       await tester.pump();
 
       await tester.pump(const Duration(seconds: 1));
 
       await tester.tapAt(const Offset(100, 100));
       await tester.pump();
+
+      expect(commands, [IdleLogoutCommand.reset]);
 
       await tester.pump(const Duration(seconds: 1));
       await tester.pump();

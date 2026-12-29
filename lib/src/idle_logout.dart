@@ -291,7 +291,6 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
   /// Handles commands received from the [IdleLogoutController].
   void _handleControllerCommand(IdleLogoutCommand command) {
     if (!widget.params.enabled && command != IdleLogoutCommand.stop) return;
-    widget.params.onActivity?.call(command);
 
     switch (command) {
       case IdleLogoutCommand.pause:
@@ -309,6 +308,8 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
       case IdleLogoutCommand.reset:
         _resetTimer();
     }
+
+    widget.params.onActivity?.call(command);
   }
 
   /// Handles pointer interaction by resetting the idle timer.
@@ -316,7 +317,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     if (isPaused || isStopped) return;
 
     _log('User interacted; resetting idle timer');
-    _resetTimer();
+    controller.reset();
   }
 
   /// Handles pointer movement by resetting the idle timer.
@@ -326,7 +327,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), () {
       _log('User moved pointer; resetting idle timer');
-      _resetTimer();
+      controller.reset();
     });
   }
 
@@ -334,7 +335,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
   KeyEventResult _onKeyEvent(FocusNode _, KeyEvent event) {
     if (event is KeyDownEvent && !isPaused && !isStopped) {
       _log('Keyboard interaction; resetting idle timer');
-      _resetTimer();
+      controller.reset();
     }
 
     return KeyEventResult.ignored;
@@ -510,7 +511,7 @@ class _IdleLogoutState extends State<IdleLogout> with WidgetsBindingObserver {
     }
 
     _log('Either no user logged in or already locked; no action');
-    _stopTimer();
+    controller.stop();
   }
 
   /// Logs diagnostic information when debugging is enabled.

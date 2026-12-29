@@ -160,7 +160,8 @@ controller.reset();
 | `reset()`  | Cancels the current timer and starts a new idle timeout.                   |
 
 Use `Params.onActivity` to observe commands handled by `IdleLogout`, including
-the initial `start` command and commands sent through the controller:
+the initial `start` command, commands sent through the controller, and `reset`
+commands caused by user activity:
 
 ```dart
 params: Params(
@@ -321,8 +322,9 @@ void Function(IdleLogoutCommand)? onActivity
 
 An optional callback invoked when `IdleLogout` handles a controller command.
 It receives the command (`start`, `pause`, `resume`, `stop`, or `reset`),
-including the initial `start` command. This reports timer-control commands;
-it is not called for individual pointer or keyboard events.
+including the initial `start` command. Pointer, mouse, and keyboard activity
+that resets the timer is reported as `IdleLogoutCommand.reset`; individual
+pointer movement events are debounced.
 
 Example:
 

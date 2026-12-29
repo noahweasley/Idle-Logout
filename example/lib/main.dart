@@ -28,6 +28,7 @@ class MyApp extends StatelessWidget {
             backgroundTimeout: const Duration(seconds: 30),
             timeout: LocalStorage.settings.timeout,
             isLoggedIn: isLoggedIn,
+            onActivity: onActivity,
             isLockedOut: isLockedOut,
             onLockedOut: onLockedOut,
           ),
@@ -36,6 +37,10 @@ class MyApp extends StatelessWidget {
       },
       child: MaterialApp(navigatorKey: navigatorKey, home: const HomeScreen()),
     );
+  }
+
+  void onActivity(IdleLogoutCommand command) {
+    debugPrint('[Command]: ${command.name}');
   }
 
   Future<void> onLockedOut() async {
